@@ -17,6 +17,8 @@ This project is a React-based HR Workflow Designer module built using React Flow
 3. **Open the browser:**
    Navigate to [http://localhost:3000](http://localhost:3000)
 
+   Live Project - https://hr-workflow-designer-brown.vercel.app/
+
 ## Architecture
 
 - **Framework:** Next.js Server Components setup (App Router) primarily using Client Components for interactive React Flow capabilities.
