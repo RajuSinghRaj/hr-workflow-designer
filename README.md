@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HR Workflow Designer
 
-## Getting Started
+This project is a React-based HR Workflow Designer module built using React Flow, Next.js, and Tailwind CSS. It allows HR administrators to visually create and simulate internal workflows such as onboarding, leave approvals, or document verifications.
 
-First, run the development server:
+## How to Run
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **Start the development server:**
+   ```bash
+   npm run dev
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. **Open the browser:**
+   Navigate to [http://localhost:3000](http://localhost:3000)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Architecture
 
-## Learn More
+- **Framework:** Next.js Server Components setup (App Router) primarily using Client Components for interactive React Flow capabilities.
+- **Styling:** Tailwind CSS paired with a `cn` utility function (`clsx` and `tailwind-merge`) to maintain clean, scalable styling for dynamic component states.
+- **Workflow State Management:** Logic isolated within a `useWorkflow` custom React hook, cleanly wrapping React Flow's native node, edge, and drag-and-drop mechanics.
+- **Components Structure:**
+  - `components/nodes/*`: Isolated custom UI node types (Start, Task, Approval, Automated, End) providing bespoke presentation based on individual node datasets.
+  - `components/panel/*`: Highly modular configuration properties and sandbox execution logging panels allowing node inspection/editing independently from the main canvas view.
+  - `components/slidebar/Sidebar`: Drag-and-drop tool palette mapping to standard Workflow node models.
+- **API Mock Layer:** Served via Next.js Route Handlers (`app/api/*`) demonstrating graph logic processing. It emulates fetch requests for actions and performs server-side graph traversal for simulated execution logs.
 
-To learn more about Next.js, take a look at the following resources:
+## Design Decisions
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **Custom Form Mapping Component:** Added a generalized reusable `KeyValueEditor` directly within the `ConfigPanel` mapping node forms natively to React Flow state updates, which elegantly handles arbitrary custom key-value settings.
+2. **State Decoupling:** Decoupled layout structures by moving workflow and API functions into cleanly testable custom hooks (`useWorkflow.ts`, `useMockApi.ts`).
+3. **Graph Integrity Checks:** Enhanced the backend mock algorithm performing Depth/Breadth verification simulating node validations like cyclic redundancy checks and empty branch tracing dynamically.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## What is Completed vs. What I would add with more time
 
-## Deploy on Vercel
+### Completed
+- Functional 5 Custom Node Types (Start, Task, Approval, Automated, End) integrating visually cohesive icons and styling.
+- Extensible Configuration Forms dynamically parsing and rendering appropriate context properties (e.g. key-values for Task nodes or Action parameters matching returned API Mock actions).
+- Advanced API simulation fetching automated processes list, and pushing JSON maps to emulate traversal step-by-step logs, cycles, and termination constraints.
+- Fully working sandbox simulation interface rendering the backend's traversal logs.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Additions With More Time
+- **Export/Import Utilities:** A button implementation passing serialized node data into `.json` downloadable files, coupled with file-upload restorations.
+- **Workflow Auto-Layout:** Combining the nodes map with libraries like *dagre.js* could immediately format workflows cleanly.
+- **Validation Overlays:** Visual cues and boundary limits (e.g. red outlines or notification tooltips) for unconnected edges and unconfigured node validation fields directly within the canvas frame.
+- **Persistent Backend DB Integration:** Converting the Mock Server layer into an integrated persistent Postgres/Prisma adapter matching real SaaS enterprise workflows architecture.

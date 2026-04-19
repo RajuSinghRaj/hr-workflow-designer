@@ -1,65 +1,119 @@
-import Image from "next/image";
+"use client";
+
+import React, { useState, useCallback } from "react";
+import ReactFlow, { Background, Controls, ReactFlowProvider, Node } from "reactflow";
+import "reactflow/dist/style.css";
+
+import StartNode from "@/components/nodes/StartNode";
+import TaskNode from "@/components/nodes/TaskNode";
+import ApprovalNode from "@/components/nodes/ApprovalNode";
+import AutomatedNode from "@/components/nodes/AutomatedNode";
+import EndNode from "@/components/nodes/EndNode";
+
+import Sidebar from "@/components/slidebar/Sidebar";
+import ConfigPanel from "@/components/panel/ConfigPanel";
+import SandboxPanel from "@/components/panel/SandboxPanel";
+
+import { useWorkflow } from "@/hooks/useWorkflow";
+import { Layers } from "lucide-react";
+
+const nodeTypes = {
+  start: StartNode,
+  task: TaskNode,
+  approval: ApprovalNode,
+  automated: AutomatedNode,
+  end: EndNode,
+};
+
+function FlowEditor() {
+  const {
+    nodes,
+    setNodes,
+    onNodesChange,
+    edges,
+    onEdgesChange,
+    onConnect,
+    onDragOver,
+    onDrop,
+    setReactFlowInstance,
+  } = useWorkflow();
+
+  const [selectedNode, setSelectedNode] = useState<Node | null>(null);
+  const [activeTab, setActiveTab] = useState<"config" | "sandbox">("config");
+
+  const onSelectionChange = useCallback(({ nodes }: { nodes: Node[] }) => {
+    setSelectedNode(nodes.length > 0 ? nodes[0] : null);
+    if (nodes.length > 0 && activeTab !== "config") setActiveTab("config");
+  }, [activeTab]);
+
+  return (
+    <div className="h-screen w-full flex bg-slate-50 text-slate-900 font-sans overflow-hidden">
+      <Sidebar />
+
+      <div className="flex-1 h-full flex flex-col relative" ref={(ref) => { if (ref) ref.focus(); }}>
+        <div className="absolute top-4 left-4 z-10 bg-white px-4 py-2 rounded-xl shadow-sm border border-slate-200 flex items-center gap-2 text-sm font-semibold text-slate-800">
+           <Layers className="text-blue-500" size={18} />
+           HR Workflow Designer
+        </div>
+        
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          onConnect={onConnect}
+          onInit={setReactFlowInstance}
+          onDrop={onDrop}
+          onDragOver={onDragOver}
+          onSelectionChange={onSelectionChange}
+          nodeTypes={nodeTypes}
+          fitView
+          className="bg-slate-50"
+        >
+          <Background color="#cbd5e1" gap={16} size={1} />
+          <Controls className="bg-white shadow-md border border-slate-200 rounded-lg overflow-hidden" 
+            showInteractive={false} />
+        </ReactFlow>
+      </div>
+
+      <div className="w-80 h-full flex flex-col bg-white border-l border-slate-200 shadow-xl z-20">
+        <div className="flex border-b border-slate-200">
+          <button
+            onClick={() => setActiveTab("config")}
+            className={`flex-1 py-3 text-sm font-semibold transition-colors ${
+              activeTab === "config"
+                ? "text-blue-600 border-b-2 border-blue-600 bg-blue-50/50"
+                : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            Configuration
+          </button>
+          <button
+            onClick={() => setActiveTab("sandbox")}
+            className={`flex-1 py-3 text-sm font-semibold transition-colors ${
+              activeTab === "sandbox"
+                ? "text-blue-600 border-b-2 border-blue-600 bg-blue-50/50"
+                : "text-slate-500 hover:text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            Sandbox Test
+          </button>
+        </div>
+
+        {activeTab === "config" ? (
+          <ConfigPanel selectedNode={selectedNode as any} setNodes={setNodes} />
+        ) : (
+          <SandboxPanel nodes={nodes} edges={edges} />
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <ReactFlowProvider>
+      <FlowEditor />
+    </ReactFlowProvider>
   );
 }
